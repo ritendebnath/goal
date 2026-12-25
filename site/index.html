@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>the 9×9 goal grid: one goal, 64 small actions</title>
+<meta name="description" content="fill in the 9×9 goal grid online and download it as an a4 pdf, or print a blank one. free, no sign up.">
+<meta property="og:title" content="the 9×9 goal grid">
+<meta property="og:description" content="one goal, 8 things it depends on, 64 small actions. fill it in and download it as an a4 pdf.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://goal.ritendn.com/">
+<link rel="canonical" href="https://goal.ritendn.com/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23fff'/%3E%3Cpath d='M3 3h26v26H3zM11.7 3v26M20.3 3v26M3 11.7h26M3 20.3h26' fill='none' stroke='%23111' stroke-width='2'/%3E%3Crect x='12' y='12' width='8' height='8' fill='%23111'/%3E%3C/svg%3E">
+<style>
+:root{--ink:#111;--soft:#5f5f5f;--line:#d9d9d9;--wash:#f5f5f5;--font:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.65 var(--font)}
+.col{max-width:708px;margin:0 auto;padding-inline:24px}
+.wide{max-width:1008px;margin:0 auto;padding-inline:24px}
+header{padding-top:88px}
+h1{font-size:40px;line-height:1.15;letter-spacing:-.025em;margin:0 0 14px;font-weight:700;text-wrap:balance}
+h2{font-size:24px;line-height:1.3;letter-spacing:-.015em;margin:0 0 14px;font-weight:650}
+p{margin:0 0 18px}
+.lead{font-size:18px;color:var(--soft);margin-bottom:26px}
+a{color:inherit;text-underline-offset:3px;text-decoration-color:#999}
+a:hover{text-decoration-color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{font:500 15px/1.2 var(--font);color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:6px;padding:11px 16px;cursor:pointer;text-decoration:none;display:inline-block}
+.btn:hover{background:var(--wash)}
+.btn.main{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.main:hover{background:#333}
+.btn.quiet{border-color:transparent;color:var(--soft);padding-inline:10px}
+.btn:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+section{padding-top:64px}
+ol{margin:0;padding-left:22px}
+ol li{margin-bottom:6px;padding-left:4px}
+.details{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.details label{font-size:14px;color:var(--soft)}
+.details input{display:block;width:100%;margin-top:4px;font:16px/1.4 var(--font);color:var(--ink);border:0;border-bottom:1px solid var(--line);border-radius:0;padding:6px 0;background:none}
+.details input:focus{outline:0;border-color:var(--ink);box-shadow:0 1px 0 var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--ink)}
+.block{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--ink)}
+.cell{aspect-ratio:1;min-width:0;border:.5px solid var(--line);display:flex;align-items:center;justify-content:center;padding:5px;overflow:hidden;cursor:text}
+.cell textarea{width:100%;border:0;padding:0;margin:0;background:none;resize:none;overflow:hidden;text-align:center;color:inherit;font:13px/1.25 var(--font);overflow-wrap:anywhere;outline:0;display:block}
+.cell textarea::placeholder{color:#767676;opacity:1}
+.cell.pillar{background:var(--wash);font-weight:600}
+.cell.pillar textarea,.cell.goal textarea{font-weight:600}
+.cell.goal{background:var(--ink);color:#fff}
+.cell.goal textarea::placeholder{color:#c4c4c4}
+.cell:focus-within{box-shadow:inset 0 0 0 2px var(--ink)}
+.cell.goal:focus-within{box-shadow:inset 0 0 0 2px var(--ink),inset 0 0 0 4px #fff}
+.map{display:none}
+.bar{margin-top:20px;justify-content:space-between}
+.note{font-size:14px;color:var(--soft);margin:14px 0 0}
+.sources{font-size:14px;color:var(--soft)}
+footer{margin-top:72px;padding:28px 0 56px}
+footer .col{color:var(--soft);font-size:15px}
+footer .col>div{border-top:1px solid var(--line);padding-top:24px}
+footer a{color:var(--ink);font-weight:500}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:760px){
+  header{padding-top:52px}
+  h1{font-size:33px}
+  .col,.wide{padding-inline:18px}
+  .grid{display:block}
+  .block{display:none}
+  .block.on{display:grid}
+  .cell textarea{font-size:16px;line-height:1.18}
+  .map{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:14px}
+  .map button{min-width:0;min-height:44px;font:500 13px/1.2 var(--font);color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:4px;padding:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+  .map button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="col">
+  <h1>the 9×9 goal grid</h1>
+  <p class="lead">one goal in the middle, the 8 things it depends on around it, and 64 small actions to get you there. fill it in here, or print a blank one and use a pen.</p>
+  <div class="row">
+    <a class="btn main" href="#grid">fill in your grid</a>
+    <button class="btn" data-dl="blank">download blank a4 pdf</button>
+  </div>
+  <p class="note" id="inapp" hidden>you're inside another app's browser, where downloads often fail. open this page in safari or chrome to save your pdf.</p>
+</header>
+
+<main>
+<section class="col">
+  <h2>how it works</h2>
+  <ol>
+    <li>write one goal in the black square. make it something you can measure.</li>
+    <li>around it, write the 8 things that goal depends on.</li>
+    <li>each of those moves to the centre of its own block. add 8 small actions around it.</li>
+    <li>pick 3 actions and start with those. you don't need all 64 at once.</li>
+  </ol>
+</section>
+
+<section id="grid" class="wide">
+  <h2>your grid</h2>
+  <div class="details">
+    <label>your name<input id="name" maxlength="40" autocomplete="name"></label>
+    <label>done by<input id="by" maxlength="30" placeholder="like june 2027" autocomplete="off"></label>
+  </div>
+  <div class="map" id="map" role="group" aria-label="choose a block"></div>
+  <div class="grid" id="board"></div>
+  <div class="row bar">
+    <div class="row">
+      <button class="btn main" data-dl="pdf">download my a4 pdf</button>
+      <button class="btn" data-dl="png">save as image</button>
+    </div>
+    <div class="row">
+      <button class="btn quiet" id="example">see an example</button>
+      <button class="btn quiet" id="clear">clear</button>
+      <button class="btn quiet" id="undo" hidden>undo</button>
+    </div>
+  </div>
+  <p class="note"><span id="count" aria-live="polite"></span> what you type stays in this browser. it isn't sent anywhere.</p>
+</section>
+
+<section class="col" id="story">
+  <h2>who created this</h2>
+  <p>people often share this grid as an old japanese secret. it's actually from 1979. a management consultant called yasuo matsumura had left his job at a computer company at 40, and around then he found his way to buddhism. a mandala has a centre, with everything else arranged around it. he took that shape, left the religion out, and turned it into a way to plan your work and your life. he called it the mandala chart, and it came in two sizes, 3×3 and 9×9. the bigger one is the grid on this page.</p>
+  <p>he wasn't the only one drawn to the shape. in the 1980s a designer called hiroaki imaizumi made mandal-art, a 3×3 version for coming up with ideas. later, takashi harada, a pe teacher in osaka who had started out in a school struggling with violence, made his own version for his students. he named it open window 64, after the 64 actions. for him the grid was only the first step. his students also kept a diary and checked their habits every day, and his track teams are reported to have won 13 national titles in 7 years.</p>
+  <p>then around 2010, a first-year high school student in iwate filled one in. his baseball coach, hiroshi sasaki, asked his players to make a goal sheet, using ideas from business books, company training and harada's method. the student was shohei ohtani. in the centre he wrote that he wanted to be the first pick of eight professional teams. one of his 8 supporting squares was luck, and under it he put things like picking up trash and greeting people properly.</p>
+  <p>he didn't hit that goal. only one team picked him first. he went on to become one of the best baseball players in the world anyway, and his old sheet is the reason most of us have seen this grid at all. the chart didn't do that for him, of course. but it did make him write down what he wanted, and what he could do about it on an ordinary day.</p>
+  <p class="sources">sources: <a href="https://dime.jp/genre/1690357/">dime</a>, <a href="https://www.issoh.co.jp/md/column/9243">issoh</a>, <a href="https://president.jp/articles/-/92895">president (harada)</a>, <a href="https://toyokeizai.net/articles/-/695057?display=b">toyo keizai</a>, <a href="https://www.nippon.com/en/articles/-/16094">nippon.com</a>, <a href="https://blog.mylifenote.ai/harada-method-template/">life note</a>. "mandala chart" is a registered trademark of the mandala chart association in japan. this page isn't connected to them, or to anyone else named here.</p>
+</section>
+</main>
+
+<footer><div class="col"><div>created by <a href="https://ritendn.com" target="_blank" rel="noopener">@ritendn</a></div></div></footer>
+
+<script>
+(function(){
+'use strict';
+var KEY='goal-grid-v1', $=function(id){return document.getElementById(id)};
+function empty(){return{name:'',by:'',goal:'',pillars:Array(8).fill(''),actions:Array.from({length:8},function(){return Array(8).fill('')})}}
+var EX={name:'',by:'june 2027',goal:'land 5 freelance clients',
+pillars:['portfolio','outreach','skill','pricing','network','content','delivery','energy'],
+actions:[
+['pick best 5 projects','write the story behind each','show before and after','add client results','cut weak work','one clear headline','easy contact button','update monthly'],
+['list 50 dream clients','send 5 emails a day','personal first line','follow up twice','track replies','fix the subject line','ask for a short call','reach out to old clients'],
+['practise 1 hour daily','recreate great work','learn one new tool','ask for critique','study 3 top creators','finish a course','work faster','save references'],
+['know my minimum','make 3 packages','ask for 50% upfront','stop hourly rates','write a simple contract','raise after 2 clients','practise saying the price','check market rates'],
+['meet 2 people a week','join one community','help without asking','thank past clients','ask for referrals','go to one event','share others\' work','partner with a developer'],
+['post twice a week','show my process','share one lesson','reply to comments','reuse old posts','write a case study','clear bio','keep an idea list'],
+['reply within a day','agree the scope first','share weekly updates','deliver a day early','limit revisions','ask for a testimonial','clean file handoff','check in after a month'],
+['sleep 7 hours','walk every day','one day off','no phone till 9','plan the night before','3 tasks a day','eat lunch properly','take real breaks']]};
+var S=load(), before=null, cells=[], active=4;
+function clean(o){var e=empty(),t=function(v,n){return typeof v==='string'?v.slice(0,n):''};if(!o)return e;
+  e.name=t(o.name,40);e.by=t(o.by,30);e.goal=t(o.goal,60);
+  e.pillars=e.pillars.map(function(_,i){return t((o.pillars||[])[i],30)});
+  e.actions=e.actions.map(function(a,i){return a.map(function(_,j){return t(((o.actions||[])[i]||[])[j],45)})});return e}
+function load(){try{return clean(JSON.parse(localStorage.getItem(KEY)))}catch(e){return empty()}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function ix(n){return n<4?n:n-1}
+function kind(b,c){return b===4?(c===4?'goal':'pillar'):(c===4?'pillar':'action')}
+function get(s,b,c){var k=kind(b,c);return k==='goal'?s.goal:k==='pillar'?s.pillars[ix(b===4?c:b)]:s.actions[ix(b)][ix(c)]}
+function set(b,c,v){var k=kind(b,c);if(k==='goal')S.goal=v;else if(k==='pillar')S.pillars[ix(b===4?c:b)]=v;else S.actions[ix(b)][ix(c)]=v}
+
+/* build the board */
+for(var b=0;b<9;b++){(function(b){
+  var bl=document.createElement('div');bl.className='block';bl.setAttribute('role','group');
+  bl.setAttribute('aria-label',b===4?'your goal and the 8 things it depends on':'actions, block '+(ix(b)+1));
+  cells[b]=[];
+  for(var c=0;c<9;c++){(function(c){
+    var k=kind(b,c),d=document.createElement('div'),t=document.createElement('textarea'),n=ix(b===4?c:b)+1;
+    d.className='cell '+k;t.rows=1;t.maxLength=k==='goal'?60:k==='pillar'?30:45;t.spellcheck=false;
+    t.placeholder=k==='goal'?'your goal':k==='pillar'?String(n):'';
+    t.setAttribute('aria-label',k==='goal'?'your goal':k==='pillar'?'thing '+n+' your goal depends on':'block '+n+', action '+(ix(c)+1));
+    d.addEventListener('mousedown',function(e){if(e.target!==t){e.preventDefault();t.focus()}});
+    t.addEventListener('input',function(){
+      var v=t.value.replace(/\s*\n\s*/g,' ');if(v!==t.value)t.value=v;
+      set(b,c,v);fit(t);
+      if(k==='pillar'){var m=b===4?cells[c][4]:cells[4][b];m.value=v;fit(m)}
+      save();status()});
+    t.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.isComposing){e.preventDefault();var x=cells[b][c+1];if(x)x.focus()}});
+    d.appendChild(t);bl.appendChild(d);cells[b][c]=t})(c)}
+  $('board').appendChild(bl);
+  var m=document.createElement('button');m.type='button';m.addEventListener('click',function(){show(b)});$('map').appendChild(m)})(b)}
+
+var small=matchMedia('(max-width:760px)');
+function fit(t){
+  if(!t.offsetParent)return;
+  var max=small.matches?16:13,min=small.matches?13:9,room=t.parentNode.clientHeight-8,s=max;
+  do{t.style.fontSize=s+'px';t.style.height='0';var h=t.scrollHeight;t.style.height=h+'px';s-=1}while(h>room&&s>=min)}
+function fitAll(){cells.forEach(function(r){r.forEach(fit)})}
+function show(n){active=n;[].forEach.call($('board').children,function(x,i){x.classList.toggle('on',i===n)});status();cells[n].forEach(fit)}
+function status(){
+  var n=0;S.actions.forEach(function(a){a.forEach(function(v){if(v.trim())n++})});
+  $('count').textContent=n+' of 64 actions filled in.';
+  [].forEach.call($('map').children,function(m,i){m.textContent=i===4?'goal':(S.pillars[ix(i)].trim()||String(ix(i)+1));m.setAttribute('aria-pressed',i===active)})}
+function render(){$('name').value=S.name;$('by').value=S.by;for(var b=0;b<9;b++)for(var c=0;c<9;c++)cells[b][c].value=get(S,b,c);fitAll();status()}
+['name','by'].forEach(function(k){$(k).addEventListener('input',function(){S[k]=this.value;save()})});
+function swap(next){before=S;S=next;save();render();$('undo').hidden=false}
+$('example').onclick=function(){var e=clean(EX);e.name=S.name;swap(e)};
+$('clear').onclick=function(){swap(empty())};
+$('undo').onclick=function(){if(before){S=before;before=null;save();render()}this.hidden=true;$('example').focus()};
+var rt;addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(fitAll,120)});
+if(/Instagram|FBAN|FBAV|Line\/|Twitter|LinkedInApp/i.test(navigator.userAgent))$('inapp').hidden=false;
+
+/* draw one a4 page at 300 dpi. drawing as an image keeps every script and emoji intact */
+var W=2480,H=3508,MM=W/210,FONT='-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif';
+function parts(w){try{return Array.from(new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(w),function(x){return x.segment})}catch(e){return Array.from(w)}}
+function wrap(g,text,w){
+  var out=[],line='';
+  text.trim().split(/\s+/).forEach(function(word){
+    var t=line?line+' '+word:word;
+    if(g.measureText(t).width<=w){line=t;return}
+    if(line){out.push(line);line=''}
+    if(g.measureText(word).width<=w){line=word;return}
+    parts(word).forEach(function(ch){if(line&&g.measureText(line+ch).width>w){out.push(line);line=ch}else line+=ch})});
+  if(line)out.push(line);return out}
+function longest(g,t){return Math.max.apply(null,t.trim().split(/\s+/).map(function(w){return g.measureText(w).width}))}
+function draw(s,blank){
+  var cv=document.createElement('canvas');cv.width=W;cv.height=H;var g=cv.getContext('2d');
+  g.scale(MM,MM);g.fillStyle='#fff';g.fillRect(0,0,210,297);
+  var x0=12,y0=47,cs=186/9;
+  function txt(t,x,y,size,o){o=o||{};g.font=(o.w||400)+' '+size+'px '+FONT;g.fillStyle=o.c||'#111';g.textAlign=o.a||'left';g.textBaseline=o.b||'alphabetic';g.fillText(t,x,y,o.max)}
+  function line(x1,y1,x2,y2,w,c){g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.lineWidth=w;g.strokeStyle=c;g.stroke()}
+  txt('the 9×9 goal grid',x0,24,8,{w:700});
+  txt('name',x0,38,3.4,{c:'#666'});txt('done by',120,38,3.4,{c:'#666'});
+  line(x0+11,39.2,112,39.2,.2,'#999');line(134.5,39.2,198,39.2,.2,'#999');
+  if(!blank){txt(s.name,x0+12,38,4,{max:87});txt(s.by,135.5,38,4,{max:62})}
+  for(var b=0;b<9;b++)for(var c=0;c<9;c++){
+    var x=x0+(b%3*3+c%3)*cs,y=y0+((b/3|0)*3+(c/3|0))*cs,k=kind(b,c),v=blank?'':get(s,b,c),dark=k==='goal'&&!blank;
+    if(k!=='action'){g.fillStyle=dark?'#111':'#f0f0f0';g.fillRect(x,y,cs,cs)}
+    if(v.trim()){
+      var fs=k==='action'?3.3:3.7,ls,room=cs-2.6;
+      do{g.font=(k==='action'?400:600)+' '+fs+'px '+FONT;ls=wrap(g,v,room);if(ls.length*fs*1.22<=room&&(longest(g,v)<=room||fs<2.4))break;fs-=.1}while(fs>1.6);
+      ls.forEach(function(l,i){txt(l,x+cs/2,y+cs/2+(i-(ls.length-1)/2)*fs*1.22,fs,{w:k==='action'?400:600,a:'center',b:'middle',c:dark?'#fff':'#111'})})
+    }else if(blank&&k==='goal')txt('goal',x+1.4,y+3.6,2.6,{c:'#666'});
+    else if(blank&&k==='pillar')txt(String(ix(b===4?c:b)+1),x+1.4,y+3.6,2.6,{c:'#666'});
+  }
+  for(var i=0;i<=9;i++)if(i%3){line(x0+i*cs,y0,x0+i*cs,y0+186,.15,'#aaa');line(x0,y0+i*cs,x0+186,y0+i*cs,.15,'#aaa')}
+  for(i=0;i<=9;i+=3){line(x0+i*cs,y0-.25,x0+i*cs,y0+186.25,.5,'#111');line(x0-.25,y0+i*cs,x0+186.25,y0+i*cs,.5,'#111')}
+  txt('start with these 3',x0,244,4,{w:600});
+  [0,1,2].forEach(function(n){var y=254+n*9;txt(String(n+1),x0,y,3.6,{c:'#666'});line(x0+5,y+1,198,y+1,.2,'#999')});
+  if(blank)txt('goal in the middle, the 8 things it depends on around it, then 8 small actions for each.',198,244,3,{c:'#666',a:'right'});
+  txt('created by @ritendn, ritendn.com',x0,285,2.8,{c:'#666'});
+  return cv}
+function bytes(url){var s=atob(url.split(',')[1]),a=new Uint8Array(s.length);for(var i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a}
+/* a tiny one page pdf: an a4 sheet (595.28 x 841.89 pt) holding the drawing */
+function pdf(cv){
+  var j=bytes(cv.toDataURL('image/jpeg',.94)),out=[],at=[],pos=0,enc=new TextEncoder();
+  function put(d){var u=typeof d==='string'?enc.encode(d):d;out.push(u);pos+=u.length}
+  function obj(n,body){at[n]=pos;put(n+' 0 obj\n'+body+'\nendobj\n')}
+  put('%PDF-1.4\n');
+  obj(1,'<</Type/Catalog/Pages 2 0 R>>');obj(2,'<</Type/Pages/Kids[3 0 R]/Count 1>>');
+  obj(3,'<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 841.89]/Resources<</XObject<</I 4 0 R>>>>/Contents 5 0 R>>');
+  at[4]=pos;put('4 0 obj\n<</Type/XObject/Subtype/Image/Width '+W+'/Height '+H+'/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length '+j.length+'>>\nstream\n');put(j);put('\nendstream\nendobj\n');
+  var q='q 595.28 0 0 841.89 0 0 cm /I Do Q';obj(5,'<</Length '+q.length+'>>\nstream\n'+q+'\nendstream');
+  var x=pos;put('xref\n0 6\n0000000000 65535 f \n'+at.slice(1).map(function(o){return String(o).padStart(10,'0')+' 00000 n \n'}).join('')+'trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n'+x+'\n%%EOF');
+  return new Blob(out,{type:'application/pdf'})}
+function give(blob,name){var u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},60000)}
+[].forEach.call(document.querySelectorAll('[data-dl]'),function(el){el.addEventListener('click',function(){
+  var t=el.dataset.dl,cv=draw(S,t==='blank');
+  if(t==='png')give(new Blob([bytes(cv.toDataURL('image/png'))],{type:'image/png'}),'my-goal-grid.png');
+  else give(pdf(cv),t==='blank'?'blank-goal-grid-a4.pdf':'my-goal-grid-a4.pdf')})});
+small.addEventListener&&small.addEventListener('change',fitAll);
+show(4);render();
+})();
+</script>
+</body>
+</html>
