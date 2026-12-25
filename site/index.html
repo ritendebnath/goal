@@ -15,6 +15,7 @@
 <style>
 :root{--ink:#111;--soft:#5f5f5f;--line:#d9d9d9;--wash:#f5f5f5;--font:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{margin:0;background:#fff;color:var(--ink);font:16px/1.65 var(--font)}
 .col{max-width:708px;margin:0 auto;padding-inline:24px}
@@ -52,6 +53,14 @@ ol li{margin-bottom:6px;padding-left:4px}
 .cell.goal textarea::placeholder{color:#c4c4c4}
 .cell:focus-within{box-shadow:inset 0 0 0 2px var(--ink)}
 .cell.goal:focus-within{box-shadow:inset 0 0 0 2px var(--ink),inset 0 0 0 4px #fff}
+.head{justify-content:space-between;margin-bottom:6px}
+.head h2{margin:0}
+.pick{color:var(--soft);margin-bottom:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.chips button{font:500 14px/1.2 var(--font);color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:6px;padding:9px 12px;cursor:pointer;white-space:nowrap}
+.chips button:hover{background:var(--wash)}
+.chips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.tip{border-left:3px solid var(--ink);padding-left:12px;margin-bottom:22px}
 .map{display:none}
 .bar{margin-top:20px;justify-content:space-between}
 .note{font-size:14px;color:var(--soft);margin:14px 0 0}
@@ -65,6 +74,8 @@ footer a{color:var(--ink);font-weight:500}
   header{padding-top:52px}
   h1{font-size:33px}
   .col,.wide{padding-inline:18px}
+  .chips{flex-wrap:nowrap;overflow-x:auto;margin-inline:-18px;padding:3px 18px 8px}
+  .chips button{flex:none;min-height:44px}
   .grid{display:block}
   .block{display:none}
   .block.on{display:grid}
@@ -99,7 +110,10 @@ footer a{color:var(--ink);font-weight:500}
 </section>
 
 <section id="grid" class="wide">
-  <h2>your grid</h2>
+  <div class="row head"><h2>your grid</h2><div class="row"><button class="btn quiet" id="undo" hidden>undo</button><button class="btn quiet" id="clear">clear</button></div></div>
+  <p class="pick" id="pick">start with your own goal, or open an example and change the parts that don't fit.</p>
+  <div class="chips" id="chips" role="group" aria-labelledby="pick"></div>
+  <p class="tip" id="tip" aria-live="polite" hidden></p>
   <div class="details">
     <label>your name<input id="name" maxlength="40" autocomplete="name"></label>
     <label>done by<input id="by" maxlength="30" placeholder="like june 2027" autocomplete="off"></label>
@@ -110,11 +124,6 @@ footer a{color:var(--ink);font-weight:500}
     <div class="row">
       <button class="btn main" data-dl="pdf">download my a4 pdf</button>
       <button class="btn" data-dl="png">save as image</button>
-    </div>
-    <div class="row">
-      <button class="btn quiet" id="example">see an example</button>
-      <button class="btn quiet" id="clear">clear</button>
-      <button class="btn quiet" id="undo" hidden>undo</button>
     </div>
   </div>
   <p class="note"><span id="count" aria-live="polite"></span> what you type stays in this browser. it isn't sent anywhere.</p>
@@ -137,17 +146,148 @@ footer a{color:var(--ink);font-weight:500}
 'use strict';
 var KEY='goal-grid-v1', $=function(id){return document.getElementById(id)};
 function empty(){return{name:'',by:'',goal:'',pillars:Array(8).fill(''),actions:Array.from({length:8},function(){return Array(8).fill('')})}}
-var EX={name:'',by:'june 2027',goal:'land 5 freelance clients',
-pillars:['portfolio','outreach','skill','pricing','network','content','delivery','energy'],
+var EX=[
+{label:"freelance clients",tip:"the goal has a number in it, so you know the day you hit it.",by:"june 2027",goal:"land 5 freelance clients",pillars:"portfolio|outreach|skill|pricing|network|content|delivery|energy",
 actions:[
-['pick best 5 projects','write the story behind each','show before and after','add client results','cut weak work','one clear headline','easy contact button','update monthly'],
-['list 50 dream clients','send 5 emails a day','personal first line','follow up twice','track replies','fix the subject line','ask for a short call','reach out to old clients'],
-['practise 1 hour daily','recreate great work','learn one new tool','ask for critique','study 3 top creators','finish a course','work faster','save references'],
-['know my minimum','make 3 packages','ask for 50% upfront','stop hourly rates','write a simple contract','raise after 2 clients','practise saying the price','check market rates'],
-['meet 2 people a week','join one community','help without asking','thank past clients','ask for referrals','go to one event','share others\' work','partner with a developer'],
-['post twice a week','show my process','share one lesson','reply to comments','reuse old posts','write a case study','clear bio','keep an idea list'],
-['reply within a day','agree the scope first','share weekly updates','deliver a day early','limit revisions','ask for a testimonial','clean file handoff','check in after a month'],
-['sleep 7 hours','walk every day','one day off','no phone till 9','plan the night before','3 tasks a day','eat lunch properly','take real breaks']]};
+"pick best 5 projects|write the story behind each|show before and after|add client results|cut weak work|one clear headline|easy contact button|update monthly",
+"list 50 dream clients|send 5 emails a day|personal first line|follow up twice|track replies|fix the subject line|ask for a short call|reach out to old clients",
+"practise 1 hour daily|recreate great work|learn one new tool|ask for critique|study 3 top creators|finish a course|work faster|save references",
+"know my minimum|make 3 packages|ask for 50% upfront|stop hourly rates|write a simple contract|raise after 2 clients|practise saying the price|check market rates",
+"meet 2 people a week|join one community|help without asking|thank past clients|ask for referrals|go to one event|share others' work|partner with a developer",
+"post twice a week|show my process|share one lesson|reply to comments|reuse old posts|write a case study|clear bio|keep an idea list",
+"reply within a day|agree the scope first|share weekly updates|deliver a day early|limit revisions|ask for a testimonial|clean file handoff|check in after a month",
+"sleep 7 hours|walk every day|one day off|no phone till 9|plan the night before|3 tasks a day|eat lunch properly|take real breaks"]},
+{label:"first customers",tip:"most of these are about talking to people. that is where early customers usually come from.",by:"march 2027",goal:"get 10 paying customers",pillars:"problem|product|offer|outreach|trust|onboarding|money|me",
+actions:[
+"talk to 20 people|write down their exact words|find what they pay for now|pick one kind of customer|list their top 3 pains|drop the nice-to-haves|watch someone do the task|say the problem in one line",
+"build one core feature|ship in 2 weeks|fix the first 5 minutes|remove one step|test on a cheap phone|keep a bug list|say no to extras|use it myself daily",
+"write one clear promise|set one price|give a simple guarantee|show who it's for|add 3 proof points|make paying easy|start with a small plan|test the price on 5 people",
+"list 100 names|message 10 a day|call instead of texting|ask for intros|follow up on day 3|join 3 groups they're in|do demos myself|note every objection",
+"collect 3 testimonials|put my face on the site|share real numbers|reply fast|write one case study|show the roadmap|own mistakes openly|give out my number",
+"set up the first 10 by hand|send a welcome note|check in on day 2|find where they get stuck|write a one page guide|celebrate the first win|ask what's missing|call anyone who goes quiet",
+"know the monthly burn|cut one tool|track revenue weekly|invoice the same day|ask for annual plans|keep 6 months of runway|separate bank account|check numbers on monday",
+"one main task a day|no meetings before 11|talk to another founder|sleep 7 hours|take sunday off|write a weekly review|exercise 3 times a week|say no more often"]},
+{label:"get hired",tip:"half of this is proof of work, because people hire what they can see.",by:"april 2027",goal:"get hired as a video editor",pillars:"proof of work|craft|target list|applications|free sample|people|interview|routine",
+actions:[
+"make 6 sample edits|edit for a brand i love|show raw vs final|explain my choices|cut a 60 second reel|add one long form edit|remove old work|put it all on one link",
+"study one edit a day|practise pacing|learn colour basics|clean up the audio|learn motion text|copy a style, then change it|get faster with shortcuts|edit to a brief",
+"list 40 companies|follow their channels|note their editing style|find the hiring person|check openings weekly|include small studios|include creators|rank my top 10",
+"send 3 good ones a day|write a custom first line|link the closest sample|keep the cv to one page|apply in the first 2 days|follow up after a week|track everything|ask why when i hear no",
+"pick 5 dream teams|re-edit one of their videos|keep it under 30 seconds|send it with a short note|don't ask for a job yet|post it publicly|tag them politely|learn from the replies",
+"message 2 editors a week|ask one good question|join an editing group|offer to help on a project|tell friends i'm looking|meet one person offline|thank everyone|stay in touch",
+"practise my intro|prepare 3 project stories|do a timed test edit|know my number|research the team|prepare 3 questions|do a mock call|send a thank you note",
+"fixed start time|2 hours of practice|1 hour of applying|one walk outside|friday review|no comparing after 9 pm|sleep on time|celebrate small wins"]},
+{label:"proof of work",tip:"the goal is something you can do yourself, not something you wait for.",by:"june 2027",goal:"publish 6 projects i am proud of",pillars:"pick|make|story|visuals|feedback|publish|share|keep going",
+actions:[
+"list 20 ideas|choose the 6 best|mix 3 skills|solve a real problem|one just for fun|set a date for each|keep each one small|kill weak ideas early",
+"work 1 hour daily|rough version first|finish before polishing|set a 2 week limit|save every draft|ask what's the point|one project at a time|ship it at 80%",
+"write the problem|show the messy middle|explain 3 decisions|share what failed|add the result|keep it under 300 words|write like i talk|end with what i learned",
+"strong cover image|show it in use|before and after|short video demo|same style on all 6|crop out the clutter|check it on a phone|add captions",
+"ask 3 people i trust|ask one stranger|ask what's confusing|listen, don't defend|fix the top 2 things|thank them|share the new version|keep a feedback note",
+"one home for all work|clear project titles|link it in my bio|add my role|add tools used|easy way to contact me|check every link|update the date",
+"post each project|share the process too|send to 5 people|post in one community|tag who inspired me|repost after a month|turn it into a thread|reply to everyone",
+"same time every day|phone in another room|track my streak|rest on sunday|work with a friend|review monthly|save kind comments|start the next one"]},
+{label:"publish 100 posts",tip:"you control how many posts you publish. you do not control followers.",by:"december 2027",goal:"publish 100 posts",pillars:"topic|ideas|writing|design|schedule|people|learning|staying power",
+actions:[
+"pick 3 themes|write who it's for|list 50 questions people ask|say what i won't cover|find my angle|read the comments for ideas|write one line on why me|review themes quarterly",
+"note 3 ideas a day|save good hooks|turn chats into posts|answer one question|write about mistakes|revisit old notes|keep one list|star the best 10",
+"write 30 min a day|one idea per post|cut the first line|use simple words|read it aloud|use a real example|end when it's done|edit the next day",
+"make 3 templates|pick 2 fonts|use one main colour|make text big enough|leave white space|same cover style|check on a phone|save assets in one place",
+"post twice a week|batch on sunday|keep 5 posts ready|pick fixed days|set a reminder|don't chase perfect times|plan the month|skip guilt, just restart",
+"reply to every comment|comment on 5 posts a day|message one creator a week|thank people who share|do one collab a month|ask questions|share others' work|remember names",
+"check numbers monthly|note the top 3 posts|find out why they worked|test one new format|repeat what works|drop what drains me|study one creator|ask readers what they want",
+"count posts, not likes|take one week off a quarter|no checking for an hour|keep it fun|post the imperfect one|have a posting buddy|mark every 10 posts|reread my why"]},
+{label:"score 90% in exams",tip:"each subject gets its own small habits, not just \"study more\".",by:"march 2027",goal:"score 90% in my finals",pillars:"plan|concepts|practice|revision|mock tests|help|focus|health",
+actions:[
+"list every chapter|mark weak ones|make a weekly timetable|hardest subject first|keep one free slot|set 3 goals a day|tick off chapters|review every sunday",
+"read before class|make 1 page notes|explain it aloud|draw diagrams|ask doubts the same day|watch one good video|link it to real life|learn the why, not just the what",
+"solve 20 questions a day|do past papers|start with easy ones|time myself|redo the wrong ones|write full answers|practise neat steps|mix up the topics",
+"revise after 1 day|again after a week|again after a month|use flash cards|keep a formula sheet|teach a friend|quiz before sleep|final notes only",
+"one mock a week|sit in exam conditions|check it strictly|list my mistakes|find silly errors|improve my timing|compare only with myself|rest after each one",
+"ask my teacher|find a study partner|join a doubt group|ask seniors for tips|share my notes|tell parents my plan|fix one doubt a day|say when i'm stuck",
+"phone in another room|study in 45 min blocks|same desk every day|clear the table|one subject at a time|water on the desk|10 minute breaks|stop at a fixed time",
+"sleep 8 hours|eat breakfast|play outside daily|stretch between blocks|no all-nighters|talk to a friend|do one fun thing|breathe before a test"]},
+{label:"run a 10k",tip:"rest and recovery get their own square. the boring parts count too.",by:"october 2027",goal:"run my first 10k",pillars:"running|strength|mobility|gear|food and water|recovery|mind|people",
+actions:[
+"run 3 times a week|start with run and walk|keep it easy enough to talk|one longer run a week|add distance slowly|repeat a week if needed|try a 5k first|run the route once",
+"squats twice a week|planks|calf raises|glute bridges|lunges|push ups|start with bodyweight|good form first",
+"warm up 5 minutes|stretch after runs|loosen my hips|roll tight calves|ankle circles|try yoga on sunday|move every hour|slow down before stopping",
+"get proper shoes|comfortable socks|light clothes|a simple running app|water bottle|cap for the sun|reflective band at night|replace worn out shoes",
+"drink water all day|eat before long runs|eat well after|regular meals|carry water in the heat|plenty of home food|try race day breakfast early|never run on empty",
+"sleep 8 hours|2 rest days a week|stop if it hurts|see a doctor about pain|easy week every month|walk on rest days|put my feet up|don't make up missed runs",
+"sign up for a race|tell a friend|keep a run diary|playlist for hard days|count runs, not speed|shoes by the door|just do 10 minutes|remember why i started",
+"find a running buddy|join a local group|share my progress|ask a runner for tips|cheer for others|invite family to the race|run a weekend event|thank my supporters"]},
+{label:"save money",tip:"it starts with knowing your numbers. you cannot cut what you have not seen.",by:"december 2027",goal:"save 6 months of expenses",pillars:"know my numbers|automate|spend less|earn more|debt|protect it|habits|stay motivated",
+actions:[
+"write my monthly expenses|work out the 6 month total|track every spend|check last 3 months|list all subscriptions|note yearly bills|split needs and wants|look at it every sunday",
+"open a separate account|transfer on salary day|start with a small amount|raise it every 3 months|autopay the bills|hide it from daily view|save every bonus|save half of any raise",
+"cancel 2 subscriptions|cook 5 days a week|wait 48 hours to buy|carry a list to shops|compare before buying|one no-spend day a week|delete shopping apps|fix before replacing",
+"ask for a raise|take one side project|sell unused things|learn one paid skill|raise my rates|get paid on time|ask for referrals|offer a small service",
+"list everything i owe|note the interest rates|pay the highest first|never miss a due date|no new loans|pay the card in full|ask for a better rate|celebrate each one closed",
+"check my health cover|keep it easy to reach|only for real emergencies|write what counts as one|refill it if used|tell one trusted person|store documents safely|don't lend from it",
+"money date every month|carry a budget for eating out|plan gifts early|use what i have|walk short distances|pack lunch|say no without guilt|find free fun",
+"mark each month saved|make a progress bar|name the account|picture a calm month off|save with a friend|small treat at each month|forgive bad months|reread my why"]},
+{label:"write a book",tip:"a first draft only has to exist. the goal is finishing, not perfect.",by:"september 2027",goal:"finish the first draft of my book",pillars:"idea|outline|daily words|research|space|feedback|craft|stamina",
+actions:[
+"say it in one line|write who it's for|list what they'll feel|pick the main question|read 5 similar books|find what's missing|write a rough title|tell it to a friend",
+"list 12 chapters|one line per chapter|order them on cards|find the weak middle|note the ending early|gather stories for each|cut 2 chapters|update it monthly",
+"write 500 words a day|same time daily|start mid-sentence|don't edit while writing|leave a note for tomorrow|write badly on purpose|track the word count|never miss twice",
+"keep one notes file|interview 5 people|save sources as i go|visit one real place|set a research limit|mark gaps and move on|read outside my topic|check facts later",
+"one fixed desk|phone in another room|full screen editor|same playlist|tell family my hours|keep a notebook nearby|back up every day|try a cafe on slow days",
+"find 3 early readers|share one chapter|ask where they got bored|don't explain, listen|join a writing group|wait a day to react|fix patterns, not opinions|thank them in the book",
+"read 20 pages a day|copy out a great paragraph|cut extra words|read aloud|show, then tell|study openings|vary sentence length|keep a list of good lines",
+"walk without headphones|one day off a week|celebrate each chapter|expect the messy middle|write to one person|keep old drafts|set a finish date|book a day off to end it"]},
+{label:"speak in public",tip:"it turns a vague wish, \"speak better\", into one real event with a date.",by:"august 2027",goal:"give a 10 minute talk in english",pillars:"speak daily|listen|words|the talk|practice|body and voice|courage|get a stage",
+actions:[
+"talk 10 minutes a day|describe my day aloud|talk to myself in english|record a voice note|call a practice partner|order food in english|read aloud 5 minutes|think in english",
+"one podcast a day|watch talks with subtitles|then without subtitles|repeat after the speaker|note how they pause|listen while walking|pick one voice to study|write down new phrases",
+"learn 5 phrases a week|use them the same day|learn phrases, not lists|swap fancy for simple|keep a phrase book|learn linking words|revise on sunday|write 5 sentences a day",
+"pick a topic i know|one main message|open with a story|3 clear points|end with one line|cut it to 9 minutes|use few slides|write how i speak",
+"say it 20 times|practise standing up|record a video|time every run|practise the opening most|do it for one friend|then for five people|rehearse in the real room",
+"stand still|look at one person|breathe before starting|slow down|pause after key lines|use my hands|speak to the last row|smile at the start",
+"speak once in each meeting|ask one question at events|accept mistakes|keep my accent|start with small groups|arrive early|have water nearby|remember they want me to do well",
+"join a speaking club|ask at work or college|host a small meetup|pitch 5 events|offer an online session|set the date first|invite 3 friends|ask for a recording"]},
+{label:"learn guitar",tip:"\"10 songs\" is easier to work towards than \"learn guitar\".",by:"november 2027",goal:"play 10 songs on guitar",pillars:"songs|chords|rhythm|practice|learning|ear|care|play for people",
+actions:[
+"pick 10 songs i love|start with 3 easy ones|learn one a month|sing along|play the full song through|keep a song list|add one hard song|play old ones weekly",
+"learn 8 open chords|change without looking|one minute changes|press closer to the fret|fix buzzing strings|learn the f chord slowly|practise common pairs|learn to use a capo",
+"practise with a metronome|start slow|tap my foot|learn 4 strum patterns|mute strings cleanly|play with the recording|count aloud|record my timing",
+"20 minutes a day|same time every day|guitar on a stand, not a case|warm up 3 minutes|one hard thing first|end with a fun song|note what to fix|short beats skipping",
+"find one good teacher|follow one course|don't jump around|learn to read tabs|ask when i'm stuck|watch hands closely|learn why chords fit|review every month",
+"hum before playing|find notes by ear|guess the chords|tune by ear, then check|listen to one song deeply|notice the bass line|learn one intro by ear|sing the scale",
+"change strings regularly|tune before playing|wipe it after playing|keep spare picks|check the string height|trim my nails|rest sore fingers|store it safely",
+"play for one friend|record a song a month|jam with someone|play at a family dinner|learn a birthday song|join an open mic|laugh at mistakes|do a 10 song night"]},
+{label:"read 24 books",tip:"24 books a year sounds big. two a month is just a daily habit.",by:"december 2027",goal:"read 24 books",pillars:"time|choosing|access|focus|remember|use it|people|keep going",
+actions:[
+"read 20 pages a day|read before bed|read with morning tea|read while travelling|one long session on sunday|swap 15 min of scrolling|set a daily alarm|read while waiting",
+"list 30 books|mix fiction and non-fiction|ask 5 friends for one|pick short ones too|read one old classic|one in my language|one outside my interests|next book always ready",
+"join a library|buy second hand|swap with friends|use an e-reader|try audiobooks on walks|book by the bed|book in the bag|set a book budget",
+"phone in another room|pick a quiet corner|good light|one main book at a time|read 10 pages before quitting|quit books i don't enjoy|no notes on first read|go slow on good parts",
+"underline one line a chapter|write 3 lines per book|tell someone about it|keep a quotes page|reread one favourite|note one thing to try|link it to other books|review notes monthly",
+"try one idea per book|write about one a month|gift a book i loved|bring one to work|discuss it at dinner|follow the author's work|make a top 5 list|change one habit",
+"start a 4 person club|read with my partner|swap lists with a friend|visit a book fair|join an online group|ask what changed them|read to a child|thank an author",
+"track books on paper|2 books a month|catch up on holidays|don't count pages daily|read a thin one when stuck|celebrate every 6|forgive slow months|enjoy it first"]},
+{label:"time with family",tip:"not every goal is about work. this one is just a promise you keep weekly.",by:"every week of 2027",goal:"one full day a week with family",pillars:"protect the day|be present|parents|partner|kids and siblings|traditions|health|home",
+actions:[
+"pick a fixed day|block the calendar|tell my team|finish work the night before|no calls till evening|say no to plans|have a backup day|plan the week around it",
+"phone in a drawer|eat together|ask one real question|listen without fixing|no work talk|look up when they speak|let them pick the plan|stay for the slow parts",
+"call them daily|ask about their childhood|take them out monthly|help with one chore|sort their phone|write down their stories|print old photos|sit with them, no agenda",
+"one date a month|share the housework|ask how they really are|say thank you daily|walk after dinner|plan a trip together|learn what they need|say sorry first",
+"play their game|read together|teach one thing|learn one from them|go to their events|cook together|keep my promises|make one silly tradition",
+"sunday breakfast|monthly movie night|cook an old recipe|festival plans early|yearly family photo|a birthday ritual|evening tea together|one trip a year",
+"go for a walk together|book yearly checkups|cook at home|sleep on time|play a sport|keep emergency numbers|notice who's tired|rest without guilt",
+"fix one thing a month|share the bills openly|clear one corner|make a family calendar|split the chores fairly|a place to sit together|plan big costs early|have friends over"]},
+{label:"solo trip",tip:"one square is only about work, so you can leave it behind when you go.",by:"october 2027",goal:"take a 10 day solo trip",pillars:"place|money|plan|safety|pack|work|practice alone|remember",
+actions:[
+"list 5 places|check the weather|check entry rules|pick one region, not five|read 3 real trip stories|know the festivals|choose the dates|decide by march",
+"set a total budget|save monthly for it|book travel early|keep 20% extra|carry two ways to pay|track spending daily|know the usual prices|tell my bank",
+"book first 2 nights|plan only half the days|save offline maps|list 5 must-dos|one slow day in the middle|book the big ticket things|note opening days|leave room to change",
+"share my route|check in daily|save local emergency numbers|get travel insurance|keep copies of documents|reach new places by day|trust my gut|keep some cash hidden",
+"one bag only|make a list|comfortable shoes|basic medicines|charger and power bank|one warm layer|clothes i can wash|leave space to bring back",
+"take leave early|finish big tasks before|hand over clearly|set an auto reply|name one backup person|no laptop|delete work apps|keep the first day back light",
+"eat out alone once|take a day trip first|see a film alone|learn 10 local phrases|start one conversation|try a weekend away|get used to quiet|ask strangers for help",
+"write one page a day|take fewer photos|send one postcard|try the local food|talk to 3 locals|bring back one thing|share the story|write down what changed"]}
+].map(function(e){var c=function(x){return x.split('|')};e.pillars=c(e.pillars);e.actions=e.actions.map(c);return e});
 var S=load(), before=null, cells=[], active=4;
 function clean(o){var e=empty(),t=function(v,n){return typeof v==='string'?v.slice(0,n):''};if(!o)return e;
   e.name=t(o.name,40);e.by=t(o.by,30);e.goal=t(o.goal,60);
@@ -191,13 +331,22 @@ function show(n){active=n;[].forEach.call($('board').children,function(x,i){x.cl
 function status(){
   var n=0;S.actions.forEach(function(a){a.forEach(function(v){if(v.trim())n++})});
   $('count').textContent=n+' of 64 actions filled in.';
+  var on=loaded(),tip=on<0?'':EX[on].tip;
+  [].forEach.call($('chips').children,function(c,i){c.setAttribute('aria-pressed',i===on)});
+  if($('tip').textContent!==tip)$('tip').textContent=tip;$('tip').hidden=on<0;
   [].forEach.call($('map').children,function(m,i){m.textContent=i===4?'goal':(S.pillars[ix(i)].trim()||String(ix(i)+1));m.setAttribute('aria-pressed',i===active)})}
 function render(){$('name').value=S.name;$('by').value=S.by;for(var b=0;b<9;b++)for(var c=0;c<9;c++)cells[b][c].value=get(S,b,c);fitAll();status()}
 ['name','by'].forEach(function(k){$(k).addEventListener('input',function(){S[k]=this.value;save()})});
-function swap(next){before=S;S=next;save();render();$('undo').hidden=false}
-$('example').onclick=function(){var e=clean(EX);e.name=S.name;swap(e)};
-$('clear').onclick=function(){swap(empty())};
-$('undo').onclick=function(){if(before){S=before;before=null;save();render()}this.hidden=true;$('example').focus()};
+/* which example is on the grid, if nobody has edited it yet */
+function same(e){return S.goal===e.goal&&S.by===e.by&&S.pillars.join('|')===e.pillars.join('|')&&S.actions.join('|')===e.actions.join('|')}
+function loaded(){for(var i=0;i<EX.length;i++)if(same(EX[i]))return i;return -1}
+function filled(){return !!(S.goal+S.by+S.pillars.join('')+S.actions.map(function(a){return a.join('')}).join(''))}
+/* undo always goes back to the person's own grid, not to the last example they looked at */
+function swap(next){if(filled()&&loaded()<0)before=S;S=next;save();render();$('undo').hidden=!before}
+EX.forEach(function(e,i){var c=document.createElement('button');c.type='button';c.textContent=e.label;
+  c.addEventListener('click',function(){var n=clean(e);n.name=S.name;swap(n);if(small.matches)show(4)});$('chips').appendChild(c)});
+$('clear').onclick=function(){var n=empty();n.name=S.name;swap(n)};
+$('undo').onclick=function(){if(before){S=before;before=null;save();render()}this.hidden=true;$('clear').focus()};
 var rt;addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(fitAll,120)});
 if(/Instagram|FBAN|FBAV|Line\/|Twitter|LinkedInApp/i.test(navigator.userAgent))$('inapp').hidden=false;
 
