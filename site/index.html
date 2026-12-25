@@ -56,9 +56,8 @@ ol li{margin-bottom:6px;padding-left:4px}
 .head{justify-content:space-between;margin-bottom:6px}
 .head h2{margin:0}
 .pick{color:var(--soft);margin-bottom:14px}
-#chips h3{font-size:14px;font-weight:600;color:var(--soft);margin:0 0 8px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
-.chips button{font:500 14px/1.2 var(--font);color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:6px;padding:9px 12px;cursor:pointer;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
+.chips button{font:500 12.5px/1.2 var(--font);color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:5px;padding:7px 10px;cursor:pointer;white-space:nowrap}
 .chips button:hover{background:var(--wash)}
 .chips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
 .tip{border-left:3px solid var(--ink);padding-left:12px;margin-bottom:22px}
@@ -76,7 +75,7 @@ footer a{color:var(--ink);font-weight:500}
   h1{font-size:33px}
   .col,.wide{padding-inline:18px}
   .chips{flex-wrap:nowrap;overflow-x:auto;margin-inline:-18px;padding:3px 18px 8px}
-  .chips button{flex:none;min-height:44px}
+  .chips button{flex:none;min-height:40px;font-size:13px}
   .grid{display:block}
   .block{display:none}
   .block.on{display:grid}
@@ -113,10 +112,7 @@ footer a{color:var(--ink);font-weight:500}
 <section id="grid" class="wide">
   <div class="row head"><h2>your grid</h2><div class="row"><button class="btn quiet" id="undo" hidden>undo</button><button class="btn quiet" id="clear">clear</button></div></div>
   <p class="pick" id="pick">start with your own goal, or open an example and change the parts that don't fit.</p>
-  <div id="chips">
-    <h3 id="h-do">things to do</h3><div class="chips" id="chips-do" role="group" aria-labelledby="h-do"></div>
-    <h3 id="h-buy">things to buy</h3><div class="chips" id="chips-buy" role="group" aria-labelledby="h-buy"></div>
-  </div>
+  <div class="chips" id="chips" role="group" aria-labelledby="pick"></div>
   <p class="tip" id="tip" aria-live="polite" hidden></p>
   <div class="details">
     <label>your name<input id="name" maxlength="40" autocomplete="name"></label>
@@ -291,7 +287,7 @@ actions:[
 "take leave early|finish big tasks before|hand over clearly|set an auto reply|name one backup person|no laptop|delete work apps|keep the first day back light",
 "eat out alone once|take a day trip first|see a film alone|learn 10 local phrases|start one conversation|try a weekend away|get used to quiet|ask strangers for help",
 "write one page a day|take fewer photos|send one postcard|try the local food|talk to 3 locals|bring back one thing|share the story|write down what changed"]},
-{buy:1,label:"macbook",tip:"a laptop can pay for itself. one square is only about earning with it.",by:"august 2027",goal:"buy a macbook with my own money",pillars:"choose|real price|save|earn|cut back|sell old stuff|buy smart|make it pay",
+{label:"macbook",tip:"a laptop can pay for itself. one square is only about earning with it.",by:"august 2027",goal:"buy a macbook with my own money",pillars:"choose|real price|save|earn|cut back|sell old stuff|buy smart|make it pay",
 actions:[
 "list what i'll use it for|pick air or pro|check the memory i need|check the storage i need|try one in a store|compare last year's model|look at refurbished|write down one final model",
 "note today's price|add a case and hub|add apple care or skip it|check student pricing|set the full target|recheck it monthly|keep a 5% buffer|ignore upgrades i don't need",
@@ -301,7 +297,7 @@ actions:[
 "list my old laptop|sell unused gadgets|clean and photograph them|check the exchange value|back up my files|wipe it safely|sell old books|add it all to the fund",
 "wait for a festive sale|compare 3 sellers|check card offers|read the return policy|buy from a trusted seller|keep the bill safe|check it on day one|avoid a long emi",
 "list 3 ways it earns|learn one pro app|build a new portfolio piece|take work i couldn't before|set an earn-back date|track what it earned|look after the battery|back up every week"]},
-{buy:1,label:"camera",tip:"it asks you to shoot with your phone first. the habit matters more than the camera.",by:"july 2027",goal:"buy my first dslr",pillars:"learn first|phone practice|choose|full kit cost|save|earn from photos|buy safely|keep shooting",
+{label:"camera",tip:"it asks you to shoot with your phone first. the habit matters more than the camera.",by:"july 2027",goal:"buy my first dslr",pillars:"learn first|phone practice|choose|full kit cost|save|earn from photos|buy safely|keep shooting",
 actions:[
 "learn the exposure triangle|understand lenses|watch one lesson a week|learn to see light|study 5 photographers|learn basic editing|know what each mode does|read a used camera guide",
 "shoot one photo a day|try only one angle|shoot at golden hour|photograph strangers, ask first|do a 30 day project|edit 5 photos a week|print my best one|pick what i love shooting",
@@ -311,7 +307,7 @@ actions:[
 "shoot a friend's event|offer 3 free portraits|then charge for the 4th|sell prints|shoot for a local cafe|make a simple price list|ask for referrals|post my best 9",
 "check the shutter count|test every button|check the lens for fungus|ask for the bill|compare 3 shops|check the warranty|meet in a public place|take test shots",
 "carry it every sunday|join a photo walk|one project a month|share one photo a week|ask for critique|back up every shoot|clean it monthly|make a photo book"]},
-{buy:1,label:"bike",tip:"the on-road price is the real price. gear and insurance are part of it.",by:"october 2027",goal:"buy my dream bike",pillars:"choose|test ride|real price|save|licence and rules|gear|ride safe|after",
+{label:"bike",tip:"the on-road price is the real price. gear and insurance are part of it.",by:"october 2027",goal:"buy my dream bike",pillars:"choose|test ride|real price|save|licence and rules|gear|ride safe|after",
 actions:[
 "list my top 3|be honest about daily use|check the seat height|check the mileage|read long term reviews|ask 3 owners|check service centres nearby|pick one",
 "ride all 3|ride in traffic|sit for 20 minutes|take a friend along|check the weight at a stop|try it with a pillion|note how my back feels|sleep on it",
@@ -321,7 +317,7 @@ actions:[
 "a certified helmet|riding gloves|a proper jacket|ankle boots|rain gear|helmet for the pillion|a good lock|reflective stickers",
 "take a riding course|practise emergency braking|never ride after drinking|no phone while riding|keep my distance|slow down in rain|don't ride when tired|check tyres weekly",
 "book the first service|wash it on sundays|learn basic checks|plan one short trip|find a riding group|keep a service log|chain care every month|take dad for a ride"]},
-{buy:1,label:"iphone",tip:"the \"without an emi\" part is the goal. the phone is the reward.",by:"september 2027",goal:"buy an iphone without an emi",pillars:"why|choose|real price|save|earn|cut back|use my old one|buy smart",
+{label:"iphone",tip:"the \"without an emi\" part is the goal. the phone is the reward.",by:"september 2027",goal:"buy an iphone without an emi",pillars:"why|choose|real price|save|earn|cut back|use my old one|buy smart",
 actions:[
 "write why i want it|list what my phone can't do|wait 30 days|check it's not just hype|ask an iphone user|decide what i'll use most|pick a budget first|read this again before buying",
 "compare 3 models|consider last year's|pick the storage once|try it in a store|check the size in my hand|check the camera i need|look at refurbished|choose one and stop",
@@ -331,7 +327,7 @@ actions:[
 "skip 1 delivery a week|pause a subscription|make coffee at home|walk short distances|no impulse sales|share a streaming plan|carry a water bottle|check spends on sunday",
 "clean up the storage|replace the battery|get a new cover|back up my photos|keep it in good shape|check exchange value|sell it at the right time|or gift it at home",
 "wait for the new launch|check festive offers|compare bank discounts|buy from a trusted store|check the box and bill|test it the same day|set up a passcode|turn on find my"]},
-{buy:1,label:"car",tip:"the price is only the start. one square is only about what it costs you every month after.",by:"december 2027",goal:"buy my first car",pillars:"need|choose|test drive|real price|down payment|loan|running cost|be ready",
+{label:"car",tip:"the price is only the start. one square is only about what it costs you every month after.",by:"december 2027",goal:"buy my first car",pillars:"need|choose|test drive|real price|down payment|loan|running cost|be ready",
 actions:[
 "list who will use it|count my monthly trips|compare with cabs|city or highway|how many seats|new or used|where will i park|write 3 must-haves",
 "shortlist 4 cars|check safety ratings|read owner reviews|compare mileage|petrol, diesel or electric|check resale value|check service network|narrow to 2",
@@ -341,7 +337,7 @@ actions:[
 "check my credit score|compare 3 lenders|keep the term short|know the total interest|emi must feel easy|read the fine print|ask about prepayment|or wait and pay cash",
 "monthly fuel|yearly service|insurance renewal|parking and tolls|tyres and repairs|cleaning|set a car budget|test it for 3 months first",
 "get my licence|take 10 lessons|practise with someone calm|learn to change a tyre|learn the warning lights|keep papers in the car|always wear a seatbelt|plan the first drive home"]},
-{buy:1,label:"creator setup",tip:"buy it in stages. fix the thing that slows you down first.",by:"june 2027",goal:"build my dream desk setup",pillars:"plan|stage 1, comfort|stage 2, sound|stage 3, light|stage 4, screen|money|keep it clean|use it",
+{label:"creator setup",tip:"buy it in stages. fix the thing that slows you down first.",by:"june 2027",goal:"build my dream desk setup",pillars:"plan|stage 1, comfort|stage 2, sound|stage 3, light|stage 4, screen|money|keep it clean|use it",
 actions:[
 "measure the desk space|write what i make|find my biggest bottleneck|list needs and wants|set a total budget|split it in 4 stages|save photos i like|sketch the layout",
 "a good chair|desk at the right height|screen at eye level|foot rest if needed|separate keyboard|a proper mouse|test it for a week|fix my posture",
@@ -351,7 +347,7 @@ actions:[
 "save a fixed amount|one stage every 6 weeks|look at used gear|wait for sales|sell what i replace|use project money|no random buys|track the total",
 "one tray for small things|label the cables|clear the desk nightly|one plant|hide the chargers|dust on sunday|only daily things on top|a place for headphones",
 "make one thing a week|fixed work hours|publish from the new setup|record a setup tour|share what each thing cost|take on better work|stop upgrading for 6 months|enjoy sitting there"]},
-{buy:1,label:"first home",tip:"a big goal can take three years. the actions are still small enough for this week.",by:"december 2029",goal:"save the down payment for my first home",pillars:"know the number|save|grow it safely|earn more|loan ready|search|legal checks|stay steady",
+{label:"first home",tip:"a big goal can take three years. the actions are still small enough for this week.",by:"december 2029",goal:"save the down payment for my first home",pillars:"know the number|save|grow it safely|earn more|loan ready|search|legal checks|stay steady",
 actions:[
 "pick a city and area|check real prices|decide the size|work out the down payment|add stamp duty|add registration|add moving and interiors|divide by months left",
 "automate it on payday|keep it separate|raise it every year|save all bonuses|save tax refunds|review every quarter|don't break it for wants|track it on one sheet",
@@ -361,7 +357,7 @@ actions:[
 "visit 2 homes a month|visit at night too|check water and power|check the commute|talk to neighbours|check sunlight|list my deal breakers|keep notes and photos",
 "hire my own lawyer|check the title|check approvals|check pending dues|check the builder's record|read before signing|never pay without a receipt|get promises in writing",
 "keep an emergency fund|get health cover|rent within my means|don't compare with friends|talk about it as a family|picture the first morning|mark each 10%|it's okay to wait"]},
-{buy:1,label:"trip for my parents",tip:"the best thing to buy might not be for you.",by:"november 2027",goal:"take my parents on their dream trip",pillars:"ask them|place|money|health|travel|stay|days|memories",
+{label:"trip for my parents",tip:"the best thing to buy might not be for you.",by:"november 2027",goal:"take my parents on their dream trip",pillars:"ask them|place|money|health|travel|stay|days|memories",
 actions:[
 "where they always wanted to go|what they'd love to eat|what tires them out|who they'd like along|old places they miss|let them pick one thing|keep part of it a surprise|note their must-haves",
 "shortlist 3|check the weather|check how much walking|short travel time|good hospitals nearby|temple, hill or sea|avoid peak crowds|decide by june",
@@ -428,7 +424,7 @@ function filled(){return !!(S.goal+S.by+S.pillars.join('')+S.actions.map(functio
 /* undo always goes back to the person's own grid, not to the last example they looked at */
 function swap(next){if(filled()&&loaded()<0)before=S;S=next;save();render();$('undo').hidden=!before}
 EX.forEach(function(e,i){var c=document.createElement('button');c.type='button';c.textContent=e.label;
-  c.addEventListener('click',function(){var n=clean(e);n.name=S.name;swap(n);if(small.matches)show(4)});$(e.buy?'chips-buy':'chips-do').appendChild(c)});
+  c.addEventListener('click',function(){var n=clean(e);n.name=S.name;swap(n);if(small.matches)show(4)});$('chips').appendChild(c)});
 $('clear').onclick=function(){var n=empty();n.name=S.name;swap(n)};
 $('undo').onclick=function(){if(before){S=before;before=null;save();render()}this.hidden=true;$('clear').focus()};
 var rt;addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(fitAll,120)});
